@@ -1,0 +1,3282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metasocial Workspace — Operational Task & Checklist ERP</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM TOKENS (NOTION + SPREADSHEET HYBRID)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #FFFFFF;
+      --bg-subtle: #F8F9FA;
+      --bg-hover: #F1F3F5;
+      --border-default: #E5E7EB;
+      --text-primary: #111827;
+      --text-secondary: #6B7280;
+      --brand-primary: #2563EB;
+      --brand-primary-hover: #1D4ED8;
+      --brand-primary-soft: #EFF6FF;
+
+      /* Agency Pipeline Status Tokens */
+      --status-brief-bg: #F3F4F6;
+      --status-brief-text: #374151;
+      --status-progress-bg: #DBEAFE;
+      --status-progress-text: #1D4ED8;
+      --status-review-bg: #FEF3C7;
+      --status-review-text: #B45309;
+      --status-approval-bg: #F3E8FF;
+      --status-approval-text: #7E22CE;
+      --status-done-bg: #DCFCE7;
+      --status-done-text: #15803D;
+
+      /* Priority & Semantic Tokens */
+      --priority-high-bg: #FEE2E2;
+      --priority-high-text: #B91C1C;
+      --priority-medium-bg: #FEF3C7;
+      --priority-medium-text: #B45309;
+      --priority-low-bg: #F3F4F6;
+      --priority-low-text: #4B5563;
+
+      /* Layout & Elevation */
+      --sidebar-width: 240px;
+      --drawer-width: 480px;
+      --row-height: 42px;
+      --radius-sm: 6px;
+      --radius-lg: 12px;
+      --radius-full: 9999px;
+      --shadow-drawer: -4px 0 24px rgba(17, 24, 39, 0.08);
+      --shadow-popover: 0 10px 25px -5px rgba(17, 24, 39, 0.12), 0 4px 10px -3px rgba(17, 24, 39, 0.05);
+      --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D1D5DB;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9CA3AF;
+    }
+
+    /* ==========================================================================
+       3. APP SHELL & COLLAPSIBLE LEFT SIDEBAR (240px)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      height: 100%;
+      background-color: var(--bg-subtle);
+      border-right: 1px solid var(--border-default);
+      display: flex;
+      flex-direction: column;
+      transition: width 0.22s ease, min-width 0.22s ease, transform 0.22s ease;
+      z-index: 30;
+      user-select: none;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+      border-right: none;
+    }
+
+    .sidebar-header {
+      height: 54px;
+      padding: 0 10px 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-default);
+      flex-shrink: 0;
+      gap: 6px;
+    }
+
+    .workspace-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .workspace-logo {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .workspace-title-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .workspace-name {
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 16px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .agency-badge {
+      display: inline-block;
+      width: fit-content;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 13px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background-color: var(--brand-primary-soft);
+      color: var(--brand-primary);
+      letter-spacing: 0.02em;
+      margin-top: 1px;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .sidebar-quick-search {
+      padding: 10px 10px 4px;
+      flex-shrink: 0;
+    }
+
+    .quick-search-trigger {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .quick-search-trigger:hover {
+      border-color: #CBD5E1;
+      color: var(--text-primary);
+    }
+
+    .kbd-hint {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+    }
+
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .sidebar-group-title {
+      padding: 0 10px 5px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 0.12s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .nav-item:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .nav-item.active {
+      background-color: #E5E7EB;
+      font-weight: 600;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .nav-item-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(17, 24, 39, 0.06);
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .divisi-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       4. MAIN WORKSPACE, PAGE HEADER & UTILITY TOOLBAR
+       ========================================================================== */
+    .main-workspace {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      background-color: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .page-header {
+      padding: 12px 24px 0;
+      border-bottom: 1px solid var(--border-default);
+      background-color: var(--bg-canvas);
+      flex-shrink: 0;
+    }
+
+    .header-top-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .breadcrumb-current {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .page-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      line-height: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      outline: none;
+      padding: 2px 6px;
+      margin-left: -6px;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.15s ease;
+    }
+
+    .page-title:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .page-title:focus {
+      background-color: var(--bg-subtle);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    }
+
+    .view-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .view-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    }
+
+    .view-tab:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .view-tab.active {
+      color: var(--brand-primary);
+      font-weight: 600;
+      border-bottom: 2px solid var(--brand-primary);
+    }
+
+    /* Utility Toolbar */
+    .utility-toolbar {
+      padding: 10px 24px;
+      border-bottom: 1px solid var(--border-default);
+      background-color: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .search-input {
+      height: 32px;
+      width: 230px;
+      padding: 0 10px 0 32px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      font-size: 13px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, width 0.2s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      width: 265px;
+      background-color: var(--bg-canvas);
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .filter-select {
+      height: 32px;
+      padding: 0 28px 0 10px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-canvas);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+
+    .filter-select:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+    }
+
+    .btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-default);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+      border-color: #D1D5DB;
+    }
+
+    .btn-primary {
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--brand-primary-hover);
+    }
+
+    /* ==========================================================================
+       5. VIEW CONTAINER & VIEW 1: HYBRID TABLE VIEW
+       ========================================================================== */
+    .view-container {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+      background-color: var(--bg-canvas);
+    }
+
+    .table-wrapper {
+      width: 100%;
+      min-width: 100%;
+      padding: 0 24px 36px;
+    }
+
+    .hybrid-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-top: 16px;
+      border-top: 1px solid var(--border-default);
+      border-left: 1px solid var(--border-default);
+    }
+
+    .hybrid-table th,
+    .hybrid-table td {
+      height: var(--row-height);
+      border-right: 1px solid var(--border-default);
+      border-bottom: 1px solid var(--border-default);
+      padding: 0 12px;
+      text-align: left;
+      vertical-align: middle;
+      background-color: var(--bg-canvas);
+    }
+
+    /* Sticky Header */
+    .hybrid-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background-color: var(--bg-subtle);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    /* Sticky Checkbox & Nama Pekerjaan Columns */
+    .col-check {
+      width: 36px;
+      min-width: 36px;
+      max-width: 36px;
+      padding: 0 !important;
+      text-align: center !important;
+      position: sticky;
+      left: 0;
+      z-index: 10;
+    }
+
+    .hybrid-table thead th.col-check {
+      z-index: 20;
+    }
+
+    .col-title {
+      min-width: 290px;
+      width: 28%;
+      position: sticky;
+      left: 36px;
+      z-index: 10;
+      box-shadow: 2px 0 6px -2px rgba(17, 24, 39, 0.06);
+    }
+
+    .hybrid-table thead th.col-title {
+      z-index: 20;
+    }
+
+    .col-client { width: 170px; min-width: 170px; }
+    .col-divisi { width: 185px; min-width: 185px; }
+    .col-status { width: 150px; min-width: 150px; }
+    .col-pic { width: 135px; min-width: 135px; }
+    .col-checklist { width: 140px; min-width: 140px; }
+    .col-date { width: 130px; min-width: 130px; }
+    .col-priority { width: 105px; min-width: 105px; }
+
+    /* Row Hover & Completed State */
+    .hybrid-table tbody tr.task-row:hover td {
+      background-color: var(--bg-hover);
+    }
+
+    .hybrid-table tbody tr.task-row.is-done .task-title-text {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    /* Custom Checkbox */
+    .custom-checkbox {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1.5px solid #D1D5DB;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .custom-checkbox:hover {
+      border-color: var(--brand-primary);
+    }
+
+    .custom-checkbox.checked {
+      background-color: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: #FFFFFF;
+    }
+
+    /* Task Title Cell */
+    .title-cell-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .task-title-text {
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: text;
+      padding: 3px 5px;
+      margin-left: -5px;
+      border-radius: 4px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title-text:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      box-shadow: 0 0 0 2px var(--brand-primary);
+      white-space: normal;
+    }
+
+    .open-peek-btn {
+      opacity: 0;
+      pointer-events: none;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-default);
+      background-color: #FFFFFF;
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .hybrid-table tbody tr.task-row:hover .open-peek-btn,
+    .open-peek-btn:focus {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .open-peek-btn:hover {
+      background-color: var(--bg-subtle);
+      color: var(--brand-primary);
+      border-color: #CBD5E1;
+    }
+
+    /* Client & Division Badges */
+    .client-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      background-color: #F8FAFC;
+      border: 1px solid var(--border-default);
+      color: var(--text-primary);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .client-badge:hover {
+      background-color: #EEF2FF;
+      border-color: #C7D2FE;
+    }
+
+    .divisi-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 500;
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .divisi-badge:hover {
+      background-color: #E5E7EB;
+      color: var(--text-primary);
+    }
+
+    /* Agency Status Pills & Priority Pills */
+    .pill-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: filter 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .pill-trigger:hover {
+      filter: brightness(0.95);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+      flex-shrink: 0;
+    }
+
+    .status-brief { background-color: var(--status-brief-bg); color: var(--status-brief-text); }
+    .status-progress { background-color: var(--status-progress-bg); color: var(--status-progress-text); }
+    .status-review { background-color: var(--status-review-bg); color: var(--status-review-text); }
+    .status-approval { background-color: var(--status-approval-bg); color: var(--status-approval-text); }
+    .status-done { background-color: var(--status-done-bg); color: var(--status-done-text); }
+
+    .priority-high { background-color: var(--priority-high-bg); color: var(--priority-high-text); }
+    .priority-medium { background-color: var(--priority-medium-bg); color: var(--priority-medium-text); }
+    .priority-low { background-color: var(--priority-low-bg); color: var(--priority-low-text); }
+
+    /* PIC Cell */
+    .pic-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 6px;
+      margin-left: -6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .pic-trigger:hover {
+      background-color: rgba(17, 24, 39, 0.05);
+    }
+
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    /* Sub-Checklist Progress Cell */
+    .progress-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      background-color: #E5E7EB;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      min-width: 52px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--brand-primary);
+      border-radius: var(--radius-full);
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .progress-fill.complete {
+      background-color: var(--status-done-text);
+    }
+
+    .progress-ratio {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      min-width: 28px;
+      text-align: right;
+    }
+
+    /* Date Cell */
+    .date-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 7px;
+      margin-left: -7px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .date-trigger:hover {
+      background-color: rgba(17, 24, 39, 0.05);
+    }
+
+    .date-trigger.overdue {
+      background-color: var(--priority-high-bg);
+      color: var(--priority-high-text);
+      font-weight: 600;
+      margin-left: 0;
+    }
+
+    .date-trigger.due-soon {
+      color: #B45309;
+      font-weight: 600;
+    }
+
+    /* Inline Quick-Add Row */
+    .quick-add-row td {
+      background-color: #FFFFFF;
+    }
+
+    .quick-add-row:hover td {
+      background-color: var(--bg-subtle);
+    }
+
+    .quick-add-input {
+      width: 100%;
+      height: 32px;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .quick-add-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    /* Summary Footer Row */
+    .summary-footer-row td {
+      background-color: var(--bg-subtle) !important;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       6. VIEW 2: CHECKLIST VIEW (COLLAPSIBLE AGENCY PIPELINE GROUPS)
+       ========================================================================== */
+    .checklist-view-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .checklist-group {
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      background: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    .checklist-group-header {
+      padding: 10px 16px;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checklist-group.collapsed .checklist-group-header {
+      border-bottom: none;
+    }
+
+    .checklist-group.collapsed .checklist-group-items {
+      display: none;
+    }
+
+    .group-chevron {
+      color: var(--text-secondary);
+      transition: transform 0.18s ease;
+    }
+
+    .checklist-group.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .checklist-group-items {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .checklist-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-default);
+      transition: background-color 0.12s ease;
+      cursor: pointer;
+    }
+
+    .checklist-item-row:last-child {
+      border-bottom: none;
+    }
+
+    .checklist-item-row:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .checklist-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .checklist-item-title {
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .checklist-item-row:hover .checklist-item-title {
+      color: var(--brand-primary);
+    }
+
+    .checklist-item-row.is-done .checklist-item-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .checklist-item-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       7. VIEW 3: KANBAN BOARD VIEW (5 PIPELINE COLUMNS)
+       ========================================================================== */
+    .board-view-wrap {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(255px, 1fr));
+      gap: 14px;
+      padding: 20px 24px 32px;
+      min-height: 100%;
+      align-items: start;
+    }
+
+    .board-column {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 460px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .board-column.drag-over {
+      background-color: var(--brand-primary-soft);
+      border-color: var(--brand-primary);
+    }
+
+    .board-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 6px;
+    }
+
+    .board-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .board-card {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .board-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: 0 4px 10px rgba(17, 24, 39, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .board-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .board-card-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      line-height: 19px;
+      color: var(--text-primary);
+    }
+
+    .board-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid var(--bg-subtle);
+    }
+
+    .board-add-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .board-add-btn:hover {
+      background-color: #E5E7EB;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       8. RIGHT SIDE-PEEK DRAWER (480px OVERLAY)
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(17, 24, 39, 0.14);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 45;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-peek-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: var(--drawer-width);
+      max-width: 100vw;
+      height: 100vh;
+      background-color: var(--bg-canvas);
+      border-left: 1px solid var(--border-default);
+      box-shadow: var(--shadow-drawer);
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .side-peek-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-topbar {
+      height: 48px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      background-color: var(--bg-canvas);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .drawer-title-input {
+      width: 100%;
+      font-size: 18px;
+      line-height: 26px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 4px 6px;
+      margin-left: -6px;
+      background: transparent;
+      resize: none;
+    }
+
+    .drawer-title-input:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .drawer-title-input:focus {
+      outline: none;
+      background-color: var(--bg-canvas);
+      border-color: var(--brand-primary);
+    }
+
+    /* Two-Column Property Grid */
+    .property-grid {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      row-gap: 10px;
+      column-gap: 12px;
+      align-items: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .prop-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .prop-control {
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-canvas);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      width: 100%;
+      max-width: 245px;
+    }
+
+    .prop-control:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .prop-control:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+    }
+
+    .drawer-section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .notes-textarea {
+      width: 100%;
+      min-height: 84px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--text-primary);
+      resize: vertical;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .notes-textarea:focus {
+      outline: none;
+      background-color: var(--bg-canvas);
+      border-color: var(--brand-primary);
+    }
+
+    .detected-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .asset-link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      background-color: var(--brand-primary-soft);
+      color: var(--brand-primary);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid #DBEAFE;
+    }
+
+    .asset-link-chip:hover {
+      background-color: #DBEAFE;
+    }
+
+    /* Interactive Sub-Checklist Deliverables */
+    .subtask-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .subtask-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px solid transparent;
+      transition: border-color 0.12s ease;
+    }
+
+    .subtask-item:hover {
+      border-color: var(--border-default);
+    }
+
+    .subtask-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .subtask-text {
+      font-size: 13px;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .subtask-item.done .subtask-text {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .subtask-del-btn {
+      opacity: 0;
+      color: var(--text-secondary);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .subtask-item:hover .subtask-del-btn {
+      opacity: 1;
+    }
+
+    .subtask-del-btn:hover {
+      background-color: var(--priority-high-bg);
+      color: var(--priority-high-text);
+    }
+
+    .subtask-add-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subtask-add-input {
+      flex: 1;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px dashed #CBD5E1;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-canvas);
+      font-size: 13px;
+    }
+
+    .subtask-add-input:focus {
+      outline: none;
+      border-style: solid;
+      border-color: var(--brand-primary);
+    }
+
+    /* Activity Log & Comments */
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .activity-item {
+      font-size: 12.5px;
+      line-height: 18px;
+      color: var(--text-secondary);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border-left: 2px solid #D1D5DB;
+    }
+
+    .activity-item.is-comment {
+      border-left-color: var(--brand-primary);
+      background-color: #F8FAFC;
+      color: var(--text-primary);
+    }
+
+    .activity-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .comment-input {
+      flex: 1;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .comment-input:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+    }
+
+    /* ==========================================================================
+       9. FLOATING POPOVER & TOAST NOTIFICATIONS
+       ========================================================================== */
+    .floating-popover {
+      position: fixed;
+      z-index: 60;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      padding: 6px;
+      min-width: 185px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .floating-popover.open {
+      display: flex;
+    }
+
+    .popover-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .popover-option:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background-color: #111827;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-popover);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideUpToast 0.2s ease;
+    }
+
+    @keyframes slideUpToast {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVE DESIGN (MOBILE & TABLET)
+       ========================================================================== */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        box-shadow: 4px 0 24px rgba(17, 24, 39, 0.14);
+      }
+
+      .sidebar.collapsed {
+        transform: translateX(-100%);
+      }
+
+      .page-header, .utility-toolbar, .table-wrapper, .checklist-view-wrap, .board-view-wrap {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .open-peek-btn {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .search-input, .search-input:focus {
+        width: 170px;
+      }
+
+      .checklist-item-meta {
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         LEFT SIDEBAR (240px) — METASOCIAL INDONESIA
+         ====================================================================== -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi Metasocial Workspace">
+      <div class="sidebar-header">
+        <div class="workspace-brand">
+          <div class="workspace-logo">MS</div>
+          <div class="workspace-title-group">
+            <span class="workspace-name">Metasocial Indonesia</span>
+            <span class="agency-badge">Agency ERP</span>
+          </div>
+        </div>
+        <button class="icon-btn" id="btnCollapseSidebar" title="Sembunyikan Sidebar" aria-label="Sembunyikan Sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+            <polyline points="15 15 12 12 15 9"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Quick Search Button (Ctrl/Cmd + K) -->
+      <div class="sidebar-quick-search">
+        <button class="quick-search-trigger" id="btnSidebarQuickSearch" title="Fokus ke pencarian cepat">
+          <span style="display: inline-flex; align-items: center; gap: 7px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            Cari cepat...
+          </span>
+          <span class="kbd-hint">Ctrl+K</span>
+        </button>
+      </div>
+
+      <div class="sidebar-content">
+        <!-- Smart Views -->
+        <div>
+          <div class="sidebar-group-title">Smart Views</div>
+          <div class="nav-list">
+            <button class="nav-item active" data-nav-type="smart" data-nav-value="all">
+              <span class="nav-item-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span class="nav-item-label">Semua Pekerjaan</span>
+              </span>
+              <span class="nav-count" id="countAll">0</span>
+            </button>
+
+            <button class="nav-item" data-nav-type="smart" data-nav-value="my-tasks">
+              <span class="nav-item-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span class="nav-item-label">Tugas Saya (Ian)</span>
+              </span>
+              <span class="nav-count" id="countMy">0</span>
+            </button>
+
+            <button class="nav-item" data-nav-type="smart" data-nav-value="due-soon">
+              <span class="nav-item-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span class="nav-item-label">Tenggat Dekat</span>
+              </span>
+              <span class="nav-count" id="countDueSoon">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scope / Divisi Metasocial -->
+        <div>
+          <div class="sidebar-group-title">Scope / Divisi Metasocial</div>
+          <div class="nav-list">
+            <button class="nav-item" data-nav-type="divisi" data-nav-value="Social Media Management">
+              <span class="nav-item-left">
+                <span class="divisi-dot" style="background-color: #EC4899;"></span>
+                <span class="nav-item-label">Social Media Management</span>
+              </span>
+              <span class="nav-count" id="countSocialMedia">0</span>
+            </button>
+
+            <button class="nav-item" data-nav-type="divisi" data-nav-value="Creative & Branding">
+              <span class="nav-item-left">
+                <span class="divisi-dot" style="background-color: #F59E0B;"></span>
+                <span class="nav-item-label">Creative & Branding</span>
+              </span>
+              <span class="nav-count" id="countCreative">0</span>
+            </button>
+
+            <button class="nav-item" data-nav-type="divisi" data-nav-value="UI/UX & Web Development">
+              <span class="nav-item-left">
+                <span class="divisi-dot" style="background-color: #2563EB;"></span>
+                <span class="nav-item-label">UI/UX & Web Development</span>
+              </span>
+              <span class="nav-count" id="countWebDev">0</span>
+            </button>
+
+            <button class="nav-item" data-nav-type="divisi" data-nav-value="Ads & Campaign Strategy">
+              <span class="nav-item-left">
+                <span class="divisi-dot" style="background-color: #8B5CF6;"></span>
+                <span class="nav-item-label">Ads & Campaign Strategy</span>
+              </span>
+              <span class="nav-count" id="countAds">0</span>
+            </button>
+
+            <button class="nav-item" data-nav-type="divisi" data-nav-value="Account & Client Ops">
+              <span class="nav-item-left">
+                <span class="divisi-dot" style="background-color: #10B981;"></span>
+                <span class="nav-item-label">Account & Client Ops</span>
+              </span>
+              <span class="nav-count" id="countAccountOps">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="avatar" style="background-color: #2563EB;">IA</div>
+        <div style="min-width: 0;">
+          <div style="font-size: 13px; font-weight: 600; color: var(--text-primary);">Ian Pratama</div>
+          <div style="font-size: 11px; color: var(--text-secondary);">Product & Web • Metasocial</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         MAIN WORKSPACE
+         ====================================================================== -->
+    <main class="main-workspace">
+      <!-- Page Header & Synchronized View Switcher -->
+      <header class="page-header">
+        <div class="header-top-bar">
+          <button class="icon-btn" id="btnExpandSidebar" title="Tampilkan Sidebar" aria-label="Tampilkan Sidebar" style="display: none;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+              <polyline points="13 9 16 12 13 15"></polyline>
+            </svg>
+          </button>
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <span>Metasocial Indonesia</span>
+            <span>/</span>
+            <span class="breadcrumb-current" id="breadcrumbCurrent">Semua Pekerjaan</span>
+          </nav>
+        </div>
+
+        <div class="page-title-row">
+          <h1 class="page-title" id="editablePageTitle" contenteditable="true" spellcheck="false" title="Klik untuk mengedit judul halaman">Agency Deliverable & Project Tracker</h1>
+        </div>
+
+        <div class="view-tabs" role="tablist">
+          <button class="view-tab active" data-view="table" role="tab" aria-selected="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="9" x2="9" y2="21"></line></svg>
+            Table
+          </button>
+          <button class="view-tab" data-view="checklist" role="tab" aria-selected="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            Checklist
+          </button>
+          <button class="view-tab" data-view="board" role="tab" aria-selected="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="18" rx="1"></rect><rect x="10" y="3" width="5" height="12" rx="1"></rect><rect x="17" y="3" width="5" height="15" rx="1"></rect></svg>
+            Board
+          </button>
+        </div>
+      </header>
+
+      <!-- Utility Toolbar -->
+      <div class="utility-toolbar">
+        <div class="toolbar-left">
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" class="search-input" id="searchInput" placeholder="Cari pekerjaan, klien, atau PIC..." />
+          </div>
+
+          <select class="filter-select" id="filterClient" aria-label="Filter Klien">
+            <option value="ALL">Semua Klien</option>
+            <option value="Nusantara Skincare">Nusantara Skincare</option>
+            <option value="Kopi Kenangan Lokal">Kopi Kenangan Lokal</option>
+            <option value="UrbanFit Studio">UrbanFit Studio</option>
+            <option value="TechNova ID">TechNova ID</option>
+            <option value="Internal Metasocial">Internal Metasocial</option>
+          </select>
+
+          <select class="filter-select" id="filterStatus" aria-label="Filter Status">
+            <option value="ALL">Semua Status</option>
+            <option value="Brief / To Do">Brief / To Do</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Internal Review">Internal Review</option>
+            <option value="Client Approval">Client Approval</option>
+            <option value="Done">Done</option>
+          </select>
+
+          <select class="filter-select" id="sortSelect" aria-label="Urutkan Pekerjaan">
+            <option value="default">Urutkan: Default</option>
+            <option value="dueDate">Tenggat Terdekat</option>
+            <option value="priority">Prioritas Tertinggi</option>
+            <option value="status">Status Pipeline</option>
+          </select>
+        </div>
+
+        <div class="toolbar-right">
+          <button class="btn btn-secondary" id="btnExportCsv" title="Unduh data terfilter ke format CSV">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Export CSV
+          </button>
+          <button class="btn btn-primary" id="btnNewTask">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Tugas Baru
+          </button>
+        </div>
+      </div>
+
+      <!-- Synchronized View Container (Table / Checklist / Board) -->
+      <div class="view-container" id="viewContainer"></div>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       RIGHT SIDE-PEEK DRAWER (480px OVERLAY)
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="side-peek-drawer" id="sidePeekDrawer" aria-label="Detail Deliverable & Checklist">
+    <div class="drawer-topbar">
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <button class="icon-btn" id="btnCloseDrawer" title="Tutup Panel (Esc)" aria-label="Tutup Panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"></polyline><polyline points="6 17 11 12 6 7"></polyline></svg>
+        </button>
+        <span style="font-size: 12px; font-weight: 600; color: var(--text-secondary);" id="drawerTaskIdLabel">MS-201</span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 6px;" id="drawerDeleteWrap">
+        <button class="btn btn-secondary" id="btnDeleteTask" style="height: 28px; padding: 0 10px; font-size: 12px; color: var(--priority-high-text);">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          Hapus
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Floating Popover for Inline Table Cell Edits -->
+  <div class="floating-popover" id="floatingPopover" role="menu"></div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* ==========================================================================
+       1. METASOCIAL INDONESIA AGENCY DATA & STATE
+       ========================================================================== */
+    const TODAY_STR = '2026-11-27';
+
+    const TEAM_MEMBERS = [
+      { name: 'Ian', fullName: 'Ian Pratama', role: 'UI/UX & Web Dev', initials: 'IA', color: '#2563EB' },
+      { name: 'Nadia', fullName: 'Nadia Putri', role: 'Social Media Lead', initials: 'NP', color: '#EC4899' },
+      { name: 'Raka', fullName: 'Raka Mahendra', role: 'Creative & Branding', initials: 'RM', color: '#D97706' },
+      { name: 'Dina', fullName: 'Dina Maharani', role: 'Performance Ads', initials: 'DM', color: '#7C3AED' },
+      { name: 'Farhan', fullName: 'Farhan Akbar', role: 'Account & Client Ops', initials: 'FA', color: '#059669' }
+    ];
+
+    const CLIENTS = [
+      'Nusantara Skincare',
+      'Kopi Kenangan Lokal',
+      'UrbanFit Studio',
+      'TechNova ID',
+      'Internal Metasocial'
+    ];
+
+    const DIVISIONS = [
+      'Social Media Management',
+      'Creative & Branding',
+      'UI/UX & Web Development',
+      'Ads & Campaign Strategy',
+      'Account & Client Ops'
+    ];
+
+    const STATUS_LIST = [
+      'Brief / To Do',
+      'In Progress',
+      'Internal Review',
+      'Client Approval',
+      'Done'
+    ];
+
+    const PRIORITY_LIST = ['High', 'Medium', 'Low'];
+
+    let tasks = [
+      {
+        id: 'MS-201',
+        title: 'Redesign UI/UX Landing Page & Katalog Produk Serum',
+        client: 'Nusantara Skincare',
+        divisi: 'UI/UX & Web Development',
+        status: 'In Progress',
+        pic: 'Ian',
+        dueDate: '2026-11-29',
+        priority: 'High',
+        notes: 'Wireframe & design system mobile-first ada di Figma: https://figma.com/file/nusantara-skincare-web-v2 — Pastikan fitur Skin Quiz terhubung langsung ke rekomendasi bundling produk.',
+        subtasks: [
+          { id: 'st-201-1', text: 'Audit funnel & heatmap landing page versi lama', done: true },
+          { id: 'st-201-2', text: 'Desain high-fidelity UI desktop & mobile di Figma', done: true },
+          { id: 'st-201-3', text: 'Slicing komponen hero, testimoni & katalog interaktif', done: true },
+          { id: 'st-201-4', text: 'Integrasi form konsultasi kulit & WhatsApp CTA', done: false },
+          { id: 'st-201-5', text: 'QA PageSpeed & responsive testing sebelum staging', done: false }
+        ],
+        activities: [
+          { type: 'log', user: 'Ian', text: 'mencentang "Slicing komponen hero, testimoni & katalog interaktif"', time: 'Hari ini, 15:40' },
+          { type: 'comment', user: 'Farhan', text: 'Klien minta section BPOM & dermatologically tested ditaruh lebih atas ya Ian.', time: 'Hari ini, 11:20' }
+        ]
+      },
+      {
+        id: 'MS-202',
+        title: 'Content Pillar & Editorial Plan Instagram + TikTok Desember',
+        client: 'Kopi Kenangan Lokal',
+        divisi: 'Social Media Management',
+        status: 'Client Approval',
+        pic: 'Nadia',
+        dueDate: '2026-11-28',
+        priority: 'High',
+        notes: 'Deck editorial plan 24 konten (12 Reels, 8 Carousel, 4 Single Post) tersedia di Google Drive: https://drive.google.com/drive/folders/kopi-lokal-ep-desember — Menunggu sign-off Brand Manager.',
+        subtasks: [
+          { id: 'st-202-1', text: 'Riset tren audio TikTok & hook minuman musiman', done: true },
+          { id: 'st-202-2', text: 'Susun kalender konten 30 hari & angle copywriting', done: true },
+          { id: 'st-202-3', text: 'Internal review caption & CTA promo akhir tahun', done: true },
+          { id: 'st-202-4', text: 'Revisi final setelah feedback Brand Manager klien', done: false }
+        ],
+        activities: [
+          { type: 'log', user: 'Nadia', text: 'mengubah status menjadi Client Approval', time: 'Hari ini, 14:10' },
+          { type: 'comment', user: 'Nadia', text: 'Link deck sudah dikirim ke grup klien, target approval besok pagi.', time: 'Hari ini, 14:12' }
+        ]
+      },
+      {
+        id: 'MS-203',
+        title: 'Rebranding Visual Identity & Brand Guidelines Kit Cabang Jaksel',
+        client: 'UrbanFit Studio',
+        divisi: 'Creative & Branding',
+        status: 'Internal Review',
+        pic: 'Raka',
+        dueDate: '2026-11-25',
+        priority: 'High',
+        notes: 'Eksplorasi logo monogram baru, supergraphic dinamis, serta template merchandise botol & jersey member. File master: https://figma.com/file/urbanfit-brand-guidelines.',
+        subtasks: [
+          { id: 'st-203-1', text: 'Moodboard arah visual & eksplorasi 3 opsi logo', done: true },
+          { id: 'st-203-2', text: 'Finalisasi color palette & pairing tipografi', done: true },
+          { id: 'st-203-3', text: 'Mockup signage studio, apparel & kartu member', done: true },
+          { id: 'st-203-4', text: 'Review Creative Director sebelum presentasi klien', done: false }
+        ],
+        activities: [
+          { type: 'log', user: 'Raka', text: 'mengubah status menjadi Internal Review', time: 'Kemarin, 17:30' }
+        ]
+      },
+      {
+        id: 'MS-204',
+        title: 'Setup Meta Ads & TikTok Spark Ads Kampanye Mega Sale 12.12',
+        client: 'Nusantara Skincare',
+        divisi: 'Ads & Campaign Strategy',
+        status: 'In Progress',
+        pic: 'Dina',
+        dueDate: '2026-12-01',
+        priority: 'High',
+        notes: 'Total ad spend Rp 45.000.000 dibagi 60% Meta Conversion Campaign & 40% TikTok Spark Ads. Aset video kreatif dari Raka sudah masuk di folder https://drive.google.com/drive/folders/nusantara-ads-1212.',
+        subtasks: [
+          { id: 'st-204-1', text: 'Verifikasi Meta Pixel, CAPI & event Purchase', done: true },
+          { id: 'st-204-2', text: 'Riset custom audience & lookalike pembeli 90 hari terakhir', done: true },
+          { id: 'st-204-3', text: 'Upload 8 variasi materi iklan (4:5 & 9:16)', done: false },
+          { id: 'st-204-4', text: 'Set automated rules ROAS & batas CPA harian', done: false },
+          { id: 'st-204-5', text: 'Jadwalkan kampanye aktif mulai 1 Des pukul 00:00 WIB', done: false }
+        ],
+        activities: [
+          { type: 'log', user: 'Dina', text: 'menambahkan 5 item sub-checklist kampanye 12.12', time: '25 Nov, 10:15' }
+        ]
+      },
+      {
+        id: 'MS-205',
+        title: 'Monthly Performance Report & Renewal Pitch Deck Q1 2027',
+        client: 'TechNova ID',
+        divisi: 'Account & Client Ops',
+        status: 'Brief / To Do',
+        pic: 'Farhan',
+        dueDate: '2026-11-30',
+        priority: 'Medium',
+        notes: 'Kompilasi laporan pertumbuhan organik LinkedIn, CPL kampanye B2B Google Search, serta proposal perpanjangan retainer 12 bulan. Template: https://drive.google.com/drive/folders/technova-q4-report.',
+        subtasks: [
+          { id: 'st-205-1', text: 'Tarik insight performa sosial media & LinkedIn Analytics', done: true },
+          { id: 'st-205-2', text: 'Minta data ROAS & cost-per-lead dari tim Ads', done: false },
+          { id: 'st-205-3', text: 'Susun slide rekomendasi strategi konten & webinar Q1', done: false },
+          { id: 'st-205-4', text: 'Konfirmasi jadwal presentasi dengan VP Marketing klien', done: false }
+        ],
+        activities: [
+          { type: 'log', user: 'Farhan', text: 'membuat deliverable baru untuk TechNova ID', time: '24 Nov, 09:45' }
+        ]
+      },
+      {
+        id: 'MS-206',
+        title: 'Pengembangan Internal Agency ERP & Checklist Tracker Web App',
+        client: 'Internal Metasocial',
+        divisi: 'UI/UX & Web Development',
+        status: 'In Progress',
+        pic: 'Ian',
+        dueDate: '2026-12-04',
+        priority: 'High',
+        notes: 'Sistem ERP internal berbasis web untuk menggantikan spreadsheet tracking lintas divisi di Metasocial Indonesia. Referensi spesifikasi UI & ERD: https://drive.google.com/drive/folders/metasocial-internal-erp.',
+        subtasks: [
+          { id: 'st-206-1', text: 'Audit kolom spreadsheet lama dari 5 divisi agensi', done: true },
+          { id: 'st-206-2', text: 'Desain antarmuka hybrid Notion + Spreadsheet', done: true },
+          { id: 'st-206-3', text: 'Implementasi Table View, Checklist & Kanban Board', done: true },
+          { id: 'st-206-4', text: 'Bangun Side-Peek Drawer & fitur Export CSV', done: true },
+          { id: 'st-206-5', text: 'UAT bersama Account Manager & seluruh PIC divisi', done: false }
+        ],
+        activities: [
+          { type: 'log', user: 'Ian', text: 'mencentang "Bangun Side-Peek Drawer & fitur Export CSV"', time: 'Hari ini, 16:05' },
+          { type: 'comment', user: 'Ian', text: 'Prototipe interaktif sudah siap diuji coba untuk seluruh scope Metasocial.', time: 'Hari ini, 16:10' }
+        ]
+      },
+      {
+        id: 'MS-207',
+        title: 'Produksi 10 Reels & Short-Form Video Menu Kopi Gula Aren Baru',
+        client: 'Kopi Kenangan Lokal',
+        divisi: 'Creative & Branding',
+        status: 'In Progress',
+        pic: 'Raka',
+        dueDate: '2026-12-03',
+        priority: 'Medium',
+        notes: 'Shooting onsite di outlet Kemang. Pastikan color grading warm-aesthetic konsisten dengan feed utama dan raw footage terarsip di https://drive.google.com/drive/folders/kopi-lokal-reels-raw.',
+        subtasks: [
+          { id: 'st-207-1', text: 'Finalisasi shotlist, talent barista & properti syuting', done: true },
+          { id: 'st-207-2', text: 'Produksi syuting video di outlet Kemang', done: true },
+          { id: 'st-207-3', text: 'Editing cut-to-cut, motion text & sound design 10 video', done: false },
+          { id: 'st-207-4', text: 'Export versi clean & versi subtitle untuk review Nadia', done: false }
+        ],
+        activities: [
+          { type: 'log', user: 'Raka', text: 'mengubah status menjadi In Progress', time: '25 Nov, 13:20' }
+        ]
+      },
+      {
+        id: 'MS-208',
+        title: 'KOL Seeding 15 Mikro-Influencer Fitness & Community Management',
+        client: 'UrbanFit Studio',
+        divisi: 'Social Media Management',
+        status: 'Done',
+        pic: 'Nadia',
+        dueDate: '2026-11-22',
+        priority: 'Medium',
+        notes: 'Seluruh 15 KOL kategori wellness & pilates telah menyelesaikan postingan IG Reels & Story sesuai brief. Rekap link tayang tersedia di Google Drive.',
+        subtasks: [
+          { id: 'st-208-1', text: 'Kurasi 15 KOL lokal dengan ER di atas 4.5%', done: true },
+          { id: 'st-208-2', text: 'Distribusi e-voucher kelas & brief key message', done: true },
+          { id: 'st-208-3', text: 'Kompilasi tautan live post & metrik engagement', done: true }
+        ],
+        activities: [
+          { type: 'log', user: 'Nadia', text: 'mengubah status menjadi Done', time: '22 Nov, 18:00' }
+        ]
+      },
+      {
+        id: 'MS-209',
+        title: 'Optimasi LinkedIn Lead Gen Ads & Retargeting Webinar Enterprise',
+        client: 'TechNova ID',
+        divisi: 'Ads & Campaign Strategy',
+        status: 'Client Approval',
+        pic: 'Dina',
+        dueDate: '2026-11-26',
+        priority: 'High',
+        notes: 'Menunggu konfirmasi tim IT klien terkait sinkronisasi webhook form prospek ke CRM mereka sebelum kampanye batch 2 dijalankan.',
+        subtasks: [
+          { id: 'st-209-1', text: 'Evaluasi kualitas leads & CPL kampanye minggu ke-2', done: true },
+          { id: 'st-209-2', text: 'Persempit targeting jabatan IT Director & CTO', done: true },
+          { id: 'st-209-3', text: 'Siapkan A/B test copy carousel studi kasus ERP', done: true },
+          { id: 'st-209-4', text: 'Approval budget tambahan Rp 15 jt dari klien', done: false }
+        ],
+        activities: [
+          { type: 'log', user: 'Dina', text: 'mengubah status menjadi Client Approval', time: '26 Nov, 11:40' }
+        ]
+      },
+      {
+        id: 'MS-210',
+        title: 'Onboarding Klien Baru, Finalisasi SOW & Kick-off Meeting',
+        client: 'TechNova ID',
+        divisi: 'Account & Client Ops',
+        status: 'Done',
+        pic: 'Farhan',
+        dueDate: '2026-11-20',
+        priority: 'Low',
+        notes: 'Dokumen SOW resmi telah ditandatangani kedua belah pihak. Akses akun iklan, Business Manager, dan folder shared drive telah aktif.',
+        subtasks: [
+          { id: 'st-210-1', text: 'Penandatanganan kontrak kerja sama & termin DP', done: true },
+          { id: 'st-210-2', text: 'Setup grup komunikasi & struktur folder Google Drive', done: true },
+          { id: 'st-210-3', text: 'Notulensi kick-off meeting lintas tim', done: true }
+        ],
+        activities: [
+          { type: 'log', user: 'Farhan', text: 'mengubah status menjadi Done', time: '20 Nov, 16:15' }
+        ]
+      },
+      {
+        id: 'MS-211',
+        title: 'Slicing Frontend Microsite Event Jakarta Wellness Week',
+        client: 'UrbanFit Studio',
+        divisi: 'UI/UX & Web Development',
+        status: 'Internal Review',
+        pic: 'Ian',
+        dueDate: '2026-12-02',
+        priority: 'Medium',
+        notes: 'Microsite jadwal kelas, profil instruktur, dan pendaftaran tiket gratis. Link staging: https://figma.com/file/urbanfit-wellness-microsite.',
+        subtasks: [
+          { id: 'st-211-1', text: 'Implementasi jadwal sesi interaktif per hari', done: true },
+          { id: 'st-211-2', text: 'Integrasi form pendaftaran & konfirmasi otomatis', done: true },
+          { id: 'st-211-3', text: 'Optimasi animasi & aset gambar WebP', done: true },
+          { id: 'st-211-4', text: 'Cross-device QA di iOS Safari & Android Chrome', done: false }
+        ],
+        activities: [
+          { type: 'log', user: 'Ian', text: 'mengubah status menjadi Internal Review', time: 'Hari ini, 10:30' }
+        ]
+      },
+      {
+        id: 'MS-212',
+        title: 'Standardisasi Rate Card & Template Proposal Retainer 2027',
+        client: 'Internal Metasocial',
+        divisi: 'Account & Client Ops',
+        status: 'Brief / To Do',
+        pic: 'Farhan',
+        dueDate: '2026-12-08',
+        priority: 'Low',
+        notes: 'Pembaruan paket bundling Social Media Management, Performance Ads, dan Web Maintenance untuk penawaran klien baru tahun 2027.',
+        subtasks: [
+          { id: 'st-212-1', text: 'Review jam kerja & margin masing-masing divisi', done: false },
+          { id: 'st-212-2', text: 'Susun struktur tier paket Growth, Scale & Enterprise', done: false },
+          { id: 'st-212-3', text: 'Kolaborasi layout deck presentasi bersama Raka', done: false }
+        ],
+        activities: [
+          { type: 'log', user: 'Farhan', text: 'membuat tugas internal agensi baru', time: '24 Nov, 14:00' }
+        ]
+      }
+    ];
+
+    let appState = {
+      activeView: 'table',       // 'table' | 'checklist' | 'board'
+      navType: 'smart',          // 'smart' | 'divisi'
+      navValue: 'all',           // 'all' | 'my-tasks' | 'due-soon' | <division name>
+      searchQuery: '',
+      filterClient: 'ALL',
+      filterStatus: 'ALL',
+      sortBy: 'default',         // 'default' | 'dueDate' | 'priority' | 'status'
+      collapsedGroups: {},       // Tracks collapsed status sections in Checklist View
+      activeDrawerTaskId: null,
+      confirmDeleteId: null
+    };
+
+    /* ==========================================================================
+       2. HELPER UTILITIES
+       ========================================================================== */
+    function getMember(name) {
+      return TEAM_MEMBERS.find(m => m.name === name) || {
+        name,
+        fullName: name,
+        role: 'Team Member',
+        initials: name.slice(0, 2).toUpperCase(),
+        color: '#6B7280'
+      };
+    }
+
+    function getStatusClass(status) {
+      switch (status) {
+        case 'Brief / To Do': return 'status-brief';
+        case 'In Progress': return 'status-progress';
+        case 'Internal Review': return 'status-review';
+        case 'Client Approval': return 'status-approval';
+        case 'Done': return 'status-done';
+        default: return 'status-brief';
+      }
+    }
+
+    function getPriorityClass(priority) {
+      switch (priority) {
+        case 'High': return 'priority-high';
+        case 'Medium': return 'priority-medium';
+        case 'Low': return 'priority-low';
+        default: return 'priority-low';
+      }
+    }
+
+    function getDivisionColor(divisi) {
+      switch (divisi) {
+        case 'Social Media Management': return '#EC4899';
+        case 'Creative & Branding': return '#F59E0B';
+        case 'UI/UX & Web Development': return '#2563EB';
+        case 'Ads & Campaign Strategy': return '#8B5CF6';
+        case 'Account & Client Ops': return '#10B981';
+        default: return '#6B7280';
+      }
+    }
+
+    function formatDateIndo(dateStr) {
+      if (!dateStr) return 'Tanpa Tenggat';
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const [y, m, d] = dateStr.split('-').map(Number);
+      if (!y || !m || !d) return dateStr;
+      return `${String(d).padStart(2, '0')} ${months[m - 1]} ${y}`;
+    }
+
+    function getDateState(dateStr, status) {
+      if (!dateStr || status === 'Done') return 'normal';
+      const due = new Date(dateStr + 'T00:00:00');
+      const today = new Date(TODAY_STR + 'T00:00:00');
+      const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) return 'overdue';
+      if (diffDays <= 3) return 'due-soon';
+      return 'normal';
+    }
+
+    function isDueSoonOrOverdue(task) {
+      if (!task.dueDate || task.status === 'Done') return false;
+      const due = new Date(task.dueDate + 'T00:00:00');
+      const today = new Date(TODAY_STR + 'T00:00:00');
+      const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+      return diffDays <= 3;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function extractUrls(text) {
+      if (!text) return [];
+      const matches = text.match(/https?:\/\/[^\s<>"']+/g);
+      return matches ? [...new Set(matches)] : [];
+    }
+
+    function formatLinkLabel(url) {
+      if (url.includes('figma.com')) return 'Figma File';
+      if (url.includes('drive.google.com')) return 'Google Drive';
+      if (url.includes('docs.google.com')) return 'Google Docs';
+      try {
+        return new URL(url).hostname.replace('www.', '');
+      } catch {
+        return 'Tautan Aset';
+      }
+    }
+
+    function getFilteredAndSortedTasks() {
+      const filtered = tasks.filter(task => {
+        // Sidebar Navigation Filter
+        if (appState.navType === 'smart') {
+          if (appState.navValue === 'my-tasks' && task.pic !== 'Ian') return false;
+          if (appState.navValue === 'due-soon' && !isDueSoonOrOverdue(task)) return false;
+        } else if (appState.navType === 'divisi') {
+          if (task.divisi !== appState.navValue) return false;
+        }
+
+        // Toolbar Filters
+        if (appState.filterClient !== 'ALL' && task.client !== appState.filterClient) return false;
+        if (appState.filterStatus !== 'ALL' && task.status !== appState.filterStatus) return false;
+
+        // Search Query
+        if (appState.searchQuery.trim() !== '') {
+          const q = appState.searchQuery.toLowerCase();
+          const matchTitle = task.title.toLowerCase().includes(q);
+          const matchClient = task.client.toLowerCase().includes(q);
+          const matchDivisi = task.divisi.toLowerCase().includes(q);
+          const matchPic = task.pic.toLowerCase().includes(q);
+          const matchId = task.id.toLowerCase().includes(q);
+          if (!matchTitle && !matchClient && !matchDivisi && !matchPic && !matchId) return false;
+        }
+
+        return true;
+      });
+
+      // Sorting
+      const sorted = [...filtered];
+      if (appState.sortBy === 'dueDate') {
+        sorted.sort((a, b) => (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'));
+      } else if (appState.sortBy === 'priority') {
+        const rank = { High: 1, Medium: 2, Low: 3 };
+        sorted.sort((a, b) => (rank[a.priority] || 9) - (rank[b.priority] || 9));
+      } else if (appState.sortBy === 'status') {
+        sorted.sort((a, b) => STATUS_LIST.indexOf(a.status) - STATUS_LIST.indexOf(b.status));
+      }
+
+      return sorted;
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 2600);
+    }
+
+    function addActivityLog(task, text, isComment = false) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      task.activities.unshift({
+        type: isComment ? 'comment' : 'log',
+        user: 'Ian',
+        text,
+        time: `Baru saja, ${hh}:${mm}`
+      });
+    }
+
+    /* ==========================================================================
+       3. SIDEBAR COUNTS & HEADER CONTEXT SYNC
+       ========================================================================== */
+    function updateSidebarCounts() {
+      document.getElementById('countAll').textContent = tasks.length;
+      document.getElementById('countMy').textContent = tasks.filter(t => t.pic === 'Ian').length;
+      document.getElementById('countDueSoon').textContent = tasks.filter(t => isDueSoonOrOverdue(t)).length;
+
+      document.getElementById('countSocialMedia').textContent = tasks.filter(t => t.divisi === 'Social Media Management').length;
+      document.getElementById('countCreative').textContent = tasks.filter(t => t.divisi === 'Creative & Branding').length;
+      document.getElementById('countWebDev').textContent = tasks.filter(t => t.divisi === 'UI/UX & Web Development').length;
+      document.getElementById('countAds').textContent = tasks.filter(t => t.divisi === 'Ads & Campaign Strategy').length;
+      document.getElementById('countAccountOps').textContent = tasks.filter(t => t.divisi === 'Account & Client Ops').length;
+    }
+
+    function updateHeaderContext() {
+      const breadcrumbEl = document.getElementById('breadcrumbCurrent');
+      const titleEl = document.getElementById('editablePageTitle');
+
+      if (appState.navType === 'smart') {
+        if (appState.navValue === 'all') {
+          breadcrumbEl.textContent = 'Semua Pekerjaan';
+          titleEl.textContent = 'Agency Deliverable & Project Tracker';
+        } else if (appState.navValue === 'my-tasks') {
+          breadcrumbEl.textContent = 'Tugas Saya (Ian)';
+          titleEl.textContent = 'Tugas Saya — Ian Pratama';
+        } else if (appState.navValue === 'due-soon') {
+          breadcrumbEl.textContent = 'Tenggat Dekat';
+          titleEl.textContent = 'Prioritas Tenggat Dekat & Overdue';
+        }
+      } else {
+        breadcrumbEl.textContent = appState.navValue;
+        titleEl.textContent = `${appState.navValue} — Deliverables`;
+      }
+    }
+
+    /* ==========================================================================
+       4. RENDER VIEWS (TABLE, CHECKLIST, BOARD)
+       ========================================================================== */
+    function renderActiveView() {
+      updateSidebarCounts();
+      const container = document.getElementById('viewContainer');
+      const filtered = getFilteredAndSortedTasks();
+
+      if (appState.activeView === 'table') {
+        renderTableView(container, filtered);
+      } else if (appState.activeView === 'checklist') {
+        renderChecklistView(container, filtered);
+      } else if (appState.activeView === 'board') {
+        renderBoardView(container, filtered);
+      }
+
+      if (appState.activeDrawerTaskId) {
+        renderDrawerContent(appState.activeDrawerTaskId);
+      }
+    }
+
+    /* --- VIEW 1: TABLE VIEW (HYBRID NOTION + SPREADSHEET) --- */
+    function renderTableView(container, filteredTasks) {
+      const totalCount = filteredTasks.length;
+      const doneCount = filteredTasks.filter(t => t.status === 'Done').length;
+      const completionPct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+      const rowsHtml = filteredTasks.map(task => {
+        const isDone = task.status === 'Done';
+        const member = getMember(task.pic);
+        const subTotal = task.subtasks.length;
+        const subDone = task.subtasks.filter(s => s.done).length;
+        const subPct = subTotal > 0 ? Math.round((subDone / subTotal) * 100) : (isDone ? 100 : 0);
+        const dateState = getDateState(task.dueDate, task.status);
+
+        return `
+          <tr class="task-row ${isDone ? 'is-done' : ''}" data-task-id="${task.id}">
+            <td class="col-check">
+              <button class="custom-checkbox ${isDone ? 'checked' : ''}" data-action="toggle-done" data-id="${task.id}" aria-label="Tandai selesai">
+                ${isDone ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+              </button>
+            </td>
+
+            <td class="col-title">
+              <div class="title-cell-inner">
+                <span class="task-title-text" contenteditable="true" spellcheck="false" data-action="inline-title" data-id="${task.id}" title="Klik untuk edit langsung">${escapeHtml(task.title)}</span>
+                <button class="open-peek-btn" data-action="open-drawer" data-id="${task.id}" title="Buka Detail & Sub-Checklist">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  OPEN
+                </button>
+              </div>
+            </td>
+
+            <td class="col-client">
+              <button class="client-badge" data-action="popover-client" data-id="${task.id}">
+                ${escapeHtml(task.client)}
+              </button>
+            </td>
+
+            <td class="col-divisi">
+              <button class="divisi-badge" data-action="popover-divisi" data-id="${task.id}">
+                <span class="divisi-dot" style="background-color: ${getDivisionColor(task.divisi)}; width: 7px; height: 7px;"></span>
+                ${escapeHtml(task.divisi)}
+              </button>
+            </td>
+
+            <td class="col-status">
+              <button class="pill-trigger ${getStatusClass(task.status)}" data-action="popover-status" data-id="${task.id}">
+                <span class="status-dot"></span>
+                ${escapeHtml(task.status)}
+              </button>
+            </td>
+
+            <td class="col-pic">
+              <button class="pic-trigger" data-action="popover-pic" data-id="${task.id}">
+                <span class="avatar" style="background-color: ${member.color};">${member.initials}</span>
+                <span style="font-weight: 500; font-size: 13px;">${escapeHtml(member.name)}</span>
+              </button>
+            </td>
+
+            <td class="col-checklist">
+              <div class="progress-cell" data-action="open-drawer" data-id="${task.id}" title="Klik untuk kelola sub-checklist">
+                <div class="progress-track">
+                  <div class="progress-fill ${subTotal > 0 && subDone === subTotal ? 'complete' : ''}" style="width: ${subPct}%;"></div>
+                </div>
+                <span class="progress-ratio">${subDone}/${subTotal}</span>
+              </div>
+            </td>
+
+            <td class="col-date">
+              <button class="date-trigger ${dateState === 'overdue' ? 'overdue' : dateState === 'due-soon' ? 'due-soon' : ''}" data-action="popover-date" data-id="${task.id}" title="Klik untuk ubah tenggat">
+                ${dateState === 'overdue' ? '!' : ''} ${formatDateIndo(task.dueDate)}
+              </button>
+            </td>
+
+            <td class="col-priority">
+              <button class="pill-trigger ${getPriorityClass(task.priority)}" data-action="popover-priority" data-id="${task.id}">
+                ${escapeHtml(task.priority)}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="table-wrapper">
+          <table class="hybrid-table">
+            <thead>
+              <tr>
+                <th class="col-check">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                </th>
+                <th class="col-title">Nama Pekerjaan</th>
+                <th class="col-client">Klien / Brand</th>
+                <th class="col-divisi">Divisi / Scope</th>
+                <th class="col-status">Status</th>
+                <th class="col-pic">PIC</th>
+                <th class="col-checklist">Sub-Checklist</th>
+                <th class="col-date">Tenggat</th>
+                <th class="col-priority">Prioritas</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <!-- Inline Quick-Add Row -->
+              <tr class="quick-add-row">
+                <td class="col-check" style="color: var(--text-secondary); font-weight: 600;">+</td>
+                <td class="col-title" colspan="8" style="position: sticky; left: 36px;">
+                  <input type="text" class="quick-add-input" id="inlineQuickAddInput" placeholder="+ Tambah pekerjaan baru... ketik judul lalu tekan Enter" />
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="summary-footer-row">
+                <td class="col-check"></td>
+                <td class="col-title">Total: ${totalCount} Pekerjaan</td>
+                <td class="col-client"></td>
+                <td class="col-divisi"></td>
+                <td class="col-status">Selesai: ${doneCount}</td>
+                <td class="col-pic"></td>
+                <td class="col-checklist">Progres: ${completionPct}%</td>
+                <td class="col-date"></td>
+                <td class="col-priority"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      `;
+
+      const quickInput = document.getElementById('inlineQuickAddInput');
+      if (quickInput) {
+        quickInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && quickInput.value.trim() !== '') {
+            createNewTask(quickInput.value.trim());
+          }
+        });
+      }
+    }
+
+    /* --- VIEW 2: CHECKLIST VIEW (COLLAPSIBLE AGENCY PIPELINE GROUPS) --- */
+    function renderChecklistView(container, filteredTasks) {
+      if (filteredTasks.length === 0) {
+        container.innerHTML = `<div class="empty-state">Tidak ada pekerjaan yang sesuai dengan filter saat ini.</div>`;
+        return;
+      }
+
+      const groupsHtml = STATUS_LIST.map(status => {
+        const groupTasks = filteredTasks.filter(t => t.status === status);
+        const isCollapsed = Boolean(appState.collapsedGroups[status]);
+
+        const itemsHtml = groupTasks.length > 0 ? groupTasks.map(task => {
+          const isDone = task.status === 'Done';
+          const member = getMember(task.pic);
+          const subTotal = task.subtasks.length;
+          const subDone = task.subtasks.filter(s => s.done).length;
+          const dateState = getDateState(task.dueDate, task.status);
+
+          return `
+            <div class="checklist-item-row ${isDone ? 'is-done' : ''}" data-action="open-drawer" data-id="${task.id}">
+              <div class="checklist-item-left">
+                <button class="custom-checkbox ${isDone ? 'checked' : ''}" data-action="toggle-done" data-id="${task.id}" aria-label="Tandai selesai">
+                  ${isDone ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                </button>
+                <span class="client-badge" style="pointer-events: none;">${escapeHtml(task.client)}</span>
+                <span class="divisi-badge" style="pointer-events: none;">
+                  <span class="divisi-dot" style="background-color: ${getDivisionColor(task.divisi)}; width: 6px; height: 6px;"></span>
+                  ${escapeHtml(task.divisi)}
+                </span>
+                <span class="checklist-item-title">${escapeHtml(task.title)}</span>
+              </div>
+
+              <div class="checklist-item-meta">
+                <span class="progress-ratio" title="Sub-checklist selesai">☑ ${subDone}/${subTotal}</span>
+                <span class="date-trigger ${dateState === 'overdue' ? 'overdue' : ''}" style="cursor: default;">${formatDateIndo(task.dueDate)}</span>
+                <span class="avatar" style="background-color: ${member.color};" title="${escapeHtml(member.fullName)}">${member.initials}</span>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div style="padding: 12px 16px; font-size: 12.5px; color: var(--text-secondary);">Belum ada pekerjaan pada tahap ${status}.</div>`;
+
+        return `
+          <section class="checklist-group ${isCollapsed ? 'collapsed' : ''}">
+            <div class="checklist-group-header" data-action="toggle-group" data-status="${status}">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <svg class="group-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                <span class="pill-trigger ${getStatusClass(status)}" style="cursor: pointer;">
+                  <span class="status-dot"></span>
+                  ${status}
+                </span>
+                <span style="font-size: 12px; font-weight: 600; color: var(--text-secondary);" class="tabular-nums">${groupTasks.length} tugas</span>
+              </div>
+              <button class="btn btn-secondary" style="height: 26px; font-size: 12px; padding: 0 8px;" data-action="quick-add-status" data-status="${status}">+ Tambah</button>
+            </div>
+            <div class="checklist-group-items">
+              ${itemsHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      container.innerHTML = `<div class="checklist-view-wrap">${groupsHtml}</div>`;
+    }
+
+    /* --- VIEW 3: KANBAN BOARD VIEW (5 PIPELINE COLUMNS) --- */
+    function renderBoardView(container, filteredTasks) {
+      const colsHtml = STATUS_LIST.map(status => {
+        const colTasks = filteredTasks.filter(t => t.status === status);
+
+        const cardsHtml = colTasks.map(task => {
+          const member = getMember(task.pic);
+          const subTotal = task.subtasks.length;
+          const subDone = task.subtasks.filter(s => s.done).length;
+          const dateState = getDateState(task.dueDate, task.status);
+
+          return `
+            <article class="board-card" draggable="true" data-task-id="${task.id}" data-action="open-drawer" data-id="${task.id}">
+              <div class="board-card-top">
+                <span class="client-badge" style="padding: 1px 6px; font-size: 11px; pointer-events: none;">${escapeHtml(task.client)}</span>
+                <span class="pill-trigger ${getPriorityClass(task.priority)}" style="padding: 1px 8px; font-size: 11px;">${task.priority}</span>
+              </div>
+
+              <div class="board-card-title">${escapeHtml(task.title)}</div>
+
+              <div style="display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-secondary);">
+                <span class="divisi-dot" style="background-color: ${getDivisionColor(task.divisi)}; width: 6px; height: 6px;"></span>
+                <span>${escapeHtml(task.divisi)}</span>
+              </div>
+
+              <div class="board-card-footer">
+                <div style="display: flex; align-items: center; gap: 7px;">
+                  <span class="avatar" style="background-color: ${member.color}; width: 22px; height: 22px; font-size: 10px;" title="${escapeHtml(member.fullName)}">${member.initials}</span>
+                  <span class="date-trigger ${dateState === 'overdue' ? 'overdue' : ''}" style="font-size: 11.5px; padding: 1px 5px; margin: 0;">${formatDateIndo(task.dueDate)}</span>
+                </div>
+                <span class="progress-ratio" style="font-size: 11.5px;">☑ ${subDone}/${subTotal}</span>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        return `
+          <div class="board-column" data-drop-status="${status}">
+            <div class="board-col-header">
+              <span class="pill-trigger ${getStatusClass(status)}" style="cursor: default;">
+                <span class="status-dot"></span>
+                ${status}
+              </span>
+              <span class="nav-count">${colTasks.length}</span>
+            </div>
+            <div class="board-cards">
+              ${cardsHtml}
+            </div>
+            <button class="board-add-btn" data-action="quick-add-status" data-status="${status}">
+              + Tambah Tugas
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `<div class="board-view-wrap">${colsHtml}</div>`;
+      bindBoardDragAndDrop();
+    }
+
+    function bindBoardDragAndDrop() {
+      let draggedTaskId = null;
+
+      document.querySelectorAll('.board-card').forEach(card => {
+        card.addEventListener('dragstart', (e) => {
+          draggedTaskId = card.dataset.taskId;
+          e.dataTransfer.effectAllowed = 'move';
+        });
+      });
+
+      document.querySelectorAll('.board-column').forEach(col => {
+        col.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          col.classList.add('drag-over');
+        });
+        col.addEventListener('dragleave', () => {
+          col.classList.remove('drag-over');
+        });
+        col.addEventListener('drop', (e) => {
+          e.preventDefault();
+          col.classList.remove('drag-over');
+          const newStatus = col.dataset.dropStatus;
+          if (draggedTaskId && newStatus) {
+            const task = tasks.find(t => t.id === draggedTaskId);
+            if (task && task.status !== newStatus) {
+              task.status = newStatus;
+              addActivityLog(task, `memindahkan status ke ${newStatus}`);
+              renderActiveView();
+              showToast(`Status diubah ke ${newStatus}`);
+            }
+          }
+        });
+      });
+    }
+
+    /* ==========================================================================
+       5. RIGHT SIDE-PEEK DRAWER (480px OVERLAY)
+       ========================================================================== */
+    function openSidePeekDrawer(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      appState.activeDrawerTaskId = taskId;
+      appState.confirmDeleteId = null;
+      document.getElementById('drawerTaskIdLabel').textContent = `${task.id} • ${task.client}`;
+      resetDeleteButtonUI();
+      renderDrawerContent(taskId);
+
+      document.getElementById('drawerBackdrop').classList.add('open');
+      document.getElementById('sidePeekDrawer').classList.add('open');
+    }
+
+    function closeSidePeekDrawer() {
+      appState.activeDrawerTaskId = null;
+      appState.confirmDeleteId = null;
+      document.getElementById('drawerBackdrop').classList.remove('open');
+      document.getElementById('sidePeekDrawer').classList.remove('open');
+    }
+
+    function resetDeleteButtonUI() {
+      const wrap = document.getElementById('drawerDeleteWrap');
+      wrap.innerHTML = `
+        <button class="btn btn-secondary" id="btnDeleteTask" style="height: 28px; padding: 0 10px; font-size: 12px; color: var(--priority-high-text);">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          Hapus
+        </button>
+      `;
+      document.getElementById('btnDeleteTask').addEventListener('click', handleDeleteTaskClick);
+    }
+
+    function handleDeleteTaskClick() {
+      const taskId = appState.activeDrawerTaskId;
+      if (!taskId) return;
+
+      if (appState.confirmDeleteId !== taskId) {
+        appState.confirmDeleteId = taskId;
+        const wrap = document.getElementById('drawerDeleteWrap');
+        wrap.innerHTML = `
+          <button class="btn" id="btnConfirmDelete" style="height: 28px; padding: 0 10px; font-size: 12px; background: var(--priority-high-text); color: #FFF;">Yakin Hapus?</button>
+          <button class="btn btn-secondary" id="btnCancelDelete" style="height: 28px; padding: 0 8px; font-size: 12px;">Batal</button>
+        `;
+        document.getElementById('btnConfirmDelete').addEventListener('click', () => {
+          tasks = tasks.filter(t => t.id !== taskId);
+          closeSidePeekDrawer();
+          renderActiveView();
+          showToast('Pekerjaan berhasil dihapus');
+        });
+        document.getElementById('btnCancelDelete').addEventListener('click', () => {
+          appState.confirmDeleteId = null;
+          resetDeleteButtonUI();
+        });
+      }
+    }
+
+    function renderDrawerContent(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      const body = document.getElementById('drawerBody');
+      const subTotal = task.subtasks.length;
+      const subDone = task.subtasks.filter(s => s.done).length;
+      const subPct = subTotal > 0 ? Math.round((subDone / subTotal) * 100) : 0;
+      const detectedUrls = extractUrls(task.notes);
+
+      const subtasksHtml = task.subtasks.map(st => `
+        <div class="subtask-item ${st.done ? 'done' : ''}">
+          <div class="subtask-item-left">
+            <button class="custom-checkbox ${st.done ? 'checked' : ''}" data-drawer-action="toggle-subtask" data-sub-id="${st.id}" aria-label="Centang deliverable">
+              ${st.done ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+            </button>
+            <span class="subtask-text">${escapeHtml(st.text)}</span>
+          </div>
+          <button class="subtask-del-btn" data-drawer-action="delete-subtask" data-sub-id="${st.id}" title="Hapus deliverable">✕</button>
+        </div>
+      `).join('');
+
+      const activitiesHtml = task.activities.map(act => `
+        <div class="activity-item ${act.type === 'comment' ? 'is-comment' : ''}">
+          <div class="activity-meta">
+            <strong>${escapeHtml(act.user)}</strong>
+            <span class="tabular-nums">${escapeHtml(act.time)}</span>
+          </div>
+          <div>${act.type === 'comment' ? escapeHtml(act.text) : `${escapeHtml(act.user)} ${escapeHtml(act.text)}`}</div>
+        </div>
+      `).join('');
+
+      body.innerHTML = `
+        <!-- Editable Task Title -->
+        <div>
+          <textarea class="drawer-title-input" id="drawerTitleInput" rows="2">${escapeHtml(task.title)}</textarea>
+        </div>
+
+        <!-- Two-Column Property Grid -->
+        <div class="property-grid">
+          <div class="prop-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            Klien / Brand
+          </div>
+          <div>
+            <select class="prop-control" id="propClient">
+              ${CLIENTS.map(c => `<option value="${c}" ${task.client === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="prop-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            Divisi / Scope
+          </div>
+          <div>
+            <select class="prop-control" id="propDivisi">
+              ${DIVISIONS.map(d => `<option value="${d}" ${task.divisi === d ? 'selected' : ''}>${d}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="prop-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            Status
+          </div>
+          <div>
+            <select class="prop-control" id="propStatus">
+              ${STATUS_LIST.map(s => `<option value="${s}" ${task.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="prop-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            PIC
+          </div>
+          <div>
+            <select class="prop-control" id="propPic">
+              ${TEAM_MEMBERS.map(m => `<option value="${m.name}" ${task.pic === m.name ? 'selected' : ''}>${m.name} — ${m.role}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="prop-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            Tenggat Waktu
+          </div>
+          <div>
+            <input type="date" class="prop-control tabular-nums" id="propDueDate" value="${task.dueDate}" />
+          </div>
+
+          <div class="prop-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+            Prioritas
+          </div>
+          <div>
+            <select class="prop-control" id="propPriority">
+              ${PRIORITY_LIST.map(p => `<option value="${p}" ${task.priority === p ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <!-- Catatan Brief & Tautan Aset -->
+        <div>
+          <div class="drawer-section-title">Catatan Brief & Tautan Aset</div>
+          <textarea class="notes-textarea" id="drawerNotesInput" placeholder="Tuliskan detail brief klien, referensi desain Figma, atau tautan Google Drive...">${escapeHtml(task.notes)}</textarea>
+          ${detectedUrls.length > 0 ? `
+            <div class="detected-links">
+              ${detectedUrls.map(u => `
+                <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="asset-link-chip">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  Buka ${escapeHtml(formatLinkLabel(u))}
+                </a>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- Sub-Checklist Deliverables -->
+        <div>
+          <div class="drawer-section-title">
+            <span>Sub-Checklist Deliverables</span>
+            <span class="tabular-nums" style="color: var(--brand-primary);">${subDone}/${subTotal} (${subPct}%)</span>
+          </div>
+          <div class="progress-track" style="margin-bottom: 10px;">
+            <div class="progress-fill ${subTotal > 0 && subDone === subTotal ? 'complete' : ''}" style="width: ${subPct}%;"></div>
+          </div>
+          <div class="subtask-list">
+            ${subtasksHtml || '<div style="font-size: 12.5px; color: var(--text-secondary);">Belum ada item deliverable.</div>'}
+          </div>
+          <div class="subtask-add-box">
+            <input type="text" class="subtask-add-input" id="newSubtaskInput" placeholder="+ Tambah item checklist... (Enter)" />
+            <button class="btn btn-secondary" id="btnAddSubtask" style="height: 34px;">Tambah</button>
+          </div>
+        </div>
+
+        <!-- Activity Log & Komentar -->
+        <div>
+          <div class="drawer-section-title">Activity Log & Komentar</div>
+          <div class="activity-list">
+            ${activitiesHtml}
+          </div>
+          <form class="comment-form" id="drawerCommentForm">
+            <input type="text" class="comment-input" id="drawerCommentInput" placeholder="Tulis catatan progress atau feedback tim..." />
+            <button type="submit" class="btn btn-primary" style="height: 34px;">Kirim</button>
+          </form>
+        </div>
+      `;
+
+      // Bind Drawer Events (Two-Way Sync)
+      document.getElementById('drawerTitleInput').addEventListener('change', (e) => {
+        const val = e.target.value.trim();
+        if (val) {
+          task.title = val;
+          renderActiveView();
+        }
+      });
+
+      document.getElementById('propClient').addEventListener('change', (e) => {
+        task.client = e.target.value;
+        document.getElementById('drawerTaskIdLabel').textContent = `${task.id} • ${task.client}`;
+        addActivityLog(task, `mengubah klien menjadi ${task.client}`);
+        renderActiveView();
+      });
+
+      document.getElementById('propDivisi').addEventListener('change', (e) => {
+        task.divisi = e.target.value;
+        addActivityLog(task, `memindahkan divisi ke ${task.divisi}`);
+        renderActiveView();
+      });
+
+      document.getElementById('propStatus').addEventListener('change', (e) => {
+        task.status = e.target.value;
+        addActivityLog(task, `mengubah status menjadi ${task.status}`);
+        renderActiveView();
+      });
+
+      document.getElementById('propPic').addEventListener('change', (e) => {
+        task.pic = e.target.value;
+        addActivityLog(task, `menugaskan PIC ke ${task.pic}`);
+        renderActiveView();
+      });
+
+      document.getElementById('propDueDate').addEventListener('change', (e) => {
+        task.dueDate = e.target.value;
+        addActivityLog(task, `mengubah tenggat menjadi ${formatDateIndo(task.dueDate)}`);
+        renderActiveView();
+      });
+
+      document.getElementById('propPriority').addEventListener('change', (e) => {
+        task.priority = e.target.value;
+        addActivityLog(task, `mengubah prioritas menjadi ${task.priority}`);
+        renderActiveView();
+      });
+
+      document.getElementById('drawerNotesInput').addEventListener('input', (e) => {
+        task.notes = e.target.value;
+      });
+
+      document.getElementById('drawerNotesInput').addEventListener('blur', () => {
+        renderDrawerContent(task.id);
+      });
+
+      const addSubtaskFn = () => {
+        const input = document.getElementById('newSubtaskInput');
+        const val = input.value.trim();
+        if (!val) return;
+        task.subtasks.push({ id: 'st-' + Date.now(), text: val, done: false });
+        addActivityLog(task, `menambahkan deliverable "${val}"`);
+        renderActiveView();
+        setTimeout(() => document.getElementById('newSubtaskInput')?.focus(), 10);
+      };
+
+      document.getElementById('btnAddSubtask').addEventListener('click', addSubtaskFn);
+      document.getElementById('newSubtaskInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addSubtaskFn();
+        }
+      });
+
+      body.querySelectorAll('[data-drawer-action="toggle-subtask"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sub = task.subtasks.find(s => s.id === btn.dataset.subId);
+          if (sub) {
+            sub.done = !sub.done;
+            addActivityLog(task, `${sub.done ? 'mencentang' : 'membatalkan centang'} "${sub.text}"`);
+            renderActiveView();
+          }
+        });
+      });
+
+      body.querySelectorAll('[data-drawer-action="delete-subtask"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          task.subtasks = task.subtasks.filter(s => s.id !== btn.dataset.subId);
+          renderActiveView();
+        });
+      });
+
+      document.getElementById('drawerCommentForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('drawerCommentInput');
+        const val = input.value.trim();
+        if (!val) return;
+        addActivityLog(task, val, true);
+        renderDrawerContent(task.id);
+      });
+    }
+
+    /* ==========================================================================
+       6. POPOVER MENUS, TASK CREATION & CSV EXPORT
+       ========================================================================== */
+    const popoverEl = document.getElementById('floatingPopover');
+
+    function openPopover(triggerEl, htmlContent) {
+      const rect = triggerEl.getBoundingClientRect();
+      popoverEl.innerHTML = htmlContent;
+      popoverEl.classList.add('open');
+
+      const top = Math.min(rect.bottom + 4, window.innerHeight - popoverEl.offsetHeight - 12);
+      const left = Math.min(rect.left, window.innerWidth - popoverEl.offsetWidth - 12);
+      popoverEl.style.top = `${Math.max(8, top)}px`;
+      popoverEl.style.left = `${Math.max(8, left)}px`;
+    }
+
+    function closePopover() {
+      popoverEl.classList.remove('open');
+    }
+
+    function createNewTask(title = 'Deliverable Baru', customStatus = 'Brief / To Do', openDrawerAfter = false) {
+      const contextDivisi = appState.navType === 'divisi' ? appState.navValue : 'Social Media Management';
+      const contextClient = appState.filterClient !== 'ALL' ? appState.filterClient : 'Nusantara Skincare';
+
+      const newTask = {
+        id: 'MS-' + Math.floor(213 + Math.random() * 780),
+        title,
+        client: contextClient,
+        divisi: contextDivisi,
+        status: customStatus,
+        pic: 'Ian',
+        dueDate: '2026-12-03',
+        priority: 'Medium',
+        notes: '',
+        subtasks: [],
+        activities: [
+          { type: 'log', user: 'Ian', text: `membuat pekerjaan baru untuk ${contextClient}`, time: 'Baru saja' }
+        ]
+      };
+      tasks.push(newTask);
+      renderActiveView();
+      showToast('Pekerjaan baru ditambahkan');
+      if (openDrawerAfter) {
+        openSidePeekDrawer(newTask.id);
+      }
+    }
+
+    function exportCurrentTasksToCsv() {
+      const filtered = getFilteredAndSortedTasks();
+      const headers = ['ID', 'Nama Pekerjaan', 'Klien / Brand', 'Divisi / Scope', 'Status', 'PIC', 'Sub-Checklist Selesai', 'Total Sub-Checklist', 'Tenggat', 'Prioritas'];
+
+      const rows = filtered.map(t => {
+        const subDone = t.subtasks.filter(s => s.done).length;
+        return [
+          t.id,
+          `"${t.title.replace(/"/g, '""')}"`,
+          `"${t.client.replace(/"/g, '""')}"`,
+          `"${t.divisi.replace(/"/g, '""')}"`,
+          t.status,
+          t.pic,
+          subDone,
+          t.subtasks.length,
+          t.dueDate,
+          t.priority
+        ].join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `metasocial-erp-deliverables-${TODAY_STR}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Berhasil mengekspor ${filtered.length} baris ke CSV`);
+    }
+
+    /* ==========================================================================
+       7. GLOBAL EVENT LISTENERS
+       ========================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      updateHeaderContext();
+      renderActiveView();
+
+      // Sidebar Collapse / Expand
+      const sidebar = document.getElementById('sidebar');
+      const btnCollapse = document.getElementById('btnCollapseSidebar');
+      const btnExpand = document.getElementById('btnExpandSidebar');
+
+      btnCollapse.addEventListener('click', () => {
+        sidebar.classList.add('collapsed');
+        btnExpand.style.display = 'inline-flex';
+      });
+
+      btnExpand.addEventListener('click', () => {
+        sidebar.classList.remove('collapsed');
+        btnExpand.style.display = 'none';
+      });
+
+      // Sidebar Quick Search Button
+      document.getElementById('btnSidebarQuickSearch').addEventListener('click', () => {
+        document.getElementById('searchInput').focus();
+      });
+
+      // Sidebar Navigation Items
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', () => {
+          document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+          item.classList.add('active');
+          appState.navType = item.dataset.navType;
+          appState.navValue = item.dataset.navValue;
+          updateHeaderContext();
+          renderActiveView();
+
+          if (window.innerWidth <= 768) {
+            sidebar.classList.add('collapsed');
+            btnExpand.style.display = 'inline-flex';
+          }
+        });
+      });
+
+      // View Switcher Tabs
+      document.querySelectorAll('.view-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.view-tab').forEach(t => {
+            t.classList.remove('active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.add('active');
+          tab.setAttribute('aria-selected', 'true');
+          appState.activeView = tab.dataset.view;
+          renderActiveView();
+        });
+      });
+
+      // Toolbar Search, Filters & Sort
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        appState.searchQuery = e.target.value;
+        renderActiveView();
+      });
+
+      document.getElementById('filterClient').addEventListener('change', (e) => {
+        appState.filterClient = e.target.value;
+        renderActiveView();
+      });
+
+      document.getElementById('filterStatus').addEventListener('change', (e) => {
+        appState.filterStatus = e.target.value;
+        renderActiveView();
+      });
+
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        appState.sortBy = e.target.value;
+        renderActiveView();
+      });
+
+      // Toolbar Buttons
+      document.getElementById('btnExportCsv').addEventListener('click', exportCurrentTasksToCsv);
+      document.getElementById('btnNewTask').addEventListener('click', () => {
+        createNewTask('Deliverable Baru', 'Brief / To Do', true);
+      });
+
+      // Drawer Close & Delete
+      document.getElementById('btnCloseDrawer').addEventListener('click', closeSidePeekDrawer);
+      document.getElementById('drawerBackdrop').addEventListener('click', closeSidePeekDrawer);
+      document.getElementById('btnDeleteTask').addEventListener('click', handleDeleteTaskClick);
+
+      // Delegated Clicks inside View Container
+      document.getElementById('viewContainer').addEventListener('click', (e) => {
+        const actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+
+        const action = actionEl.dataset.action;
+        const id = actionEl.dataset.id;
+        const task = tasks.find(t => t.id === id);
+
+        if (action === 'toggle-done' && task) {
+          e.stopPropagation();
+          task.status = task.status === 'Done' ? 'Brief / To Do' : 'Done';
+          addActivityLog(task, `mengubah status menjadi ${task.status}`);
+          renderActiveView();
+        } else if (action === 'open-drawer' && task) {
+          e.stopPropagation();
+          closePopover();
+          openSidePeekDrawer(id);
+        } else if (action === 'toggle-group') {
+          const status = actionEl.dataset.status;
+          appState.collapsedGroups[status] = !appState.collapsedGroups[status];
+          renderActiveView();
+        } else if (action === 'quick-add-status') {
+          e.stopPropagation();
+          createNewTask('Deliverable Baru', actionEl.dataset.status || 'Brief / To Do', true);
+        } else if (action === 'popover-client' && task) {
+          e.stopPropagation();
+          const html = CLIENTS.map(c => `
+            <button class="popover-option" data-pick-client="${c}" data-task-id="${task.id}">
+              <span>${escapeHtml(c)}</span>
+            </button>
+          `).join('');
+          openPopover(actionEl, html);
+        } else if (action === 'popover-divisi' && task) {
+          e.stopPropagation();
+          const html = DIVISIONS.map(d => `
+            <button class="popover-option" data-pick-divisi="${d}" data-task-id="${task.id}">
+              <span class="divisi-dot" style="background-color: ${getDivisionColor(d)};"></span>
+              <span>${escapeHtml(d)}</span>
+            </button>
+          `).join('');
+          openPopover(actionEl, html);
+        } else if (action === 'popover-status' && task) {
+          e.stopPropagation();
+          const html = STATUS_LIST.map(s => `
+            <button class="popover-option" data-pick-status="${s}" data-task-id="${task.id}">
+              <span class="pill-trigger ${getStatusClass(s)}"><span class="status-dot"></span>${s}</span>
+            </button>
+          `).join('');
+          openPopover(actionEl, html);
+        } else if (action === 'popover-pic' && task) {
+          e.stopPropagation();
+          const html = TEAM_MEMBERS.map(m => `
+            <button class="popover-option" data-pick-pic="${m.name}" data-task-id="${task.id}">
+              <span class="avatar" style="background-color: ${m.color}; width: 22px; height: 22px; font-size: 10px;">${m.initials}</span>
+              <div style="display:flex; flex-direction:column;">
+                <span style="font-weight:600; font-size:12.5px;">${escapeHtml(m.name)}</span>
+                <span style="font-size:11px; color:var(--text-secondary);">${escapeHtml(m.role)}</span>
+              </div>
+            </button>
+          `).join('');
+          openPopover(actionEl, html);
+        } else if (action === 'popover-priority' && task) {
+          e.stopPropagation();
+          const html = PRIORITY_LIST.map(p => `
+            <button class="popover-option" data-pick-priority="${p}" data-task-id="${task.id}">
+              <span class="pill-trigger ${getPriorityClass(p)}">${p}</span>
+            </button>
+          `).join('');
+          openPopover(actionEl, html);
+        } else if (action === 'popover-date' && task) {
+          e.stopPropagation();
+          const html = `
+            <div style="padding: 6px;">
+              <div style="font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Pilih Tenggat Waktu</div>
+              <input type="date" id="inlineDatePicker" class="prop-control tabular-nums" value="${task.dueDate}" />
+            </div>
+          `;
+          openPopover(actionEl, html);
+          const picker = document.getElementById('inlineDatePicker');
+          picker.focus();
+          picker.addEventListener('change', () => {
+            task.dueDate = picker.value;
+            addActivityLog(task, `mengubah tenggat menjadi ${formatDateIndo(task.dueDate)}`);
+            closePopover();
+            renderActiveView();
+          });
+        }
+      });
+
+      // Inline Title Save on Enter / Blur in Table View
+      document.getElementById('viewContainer').addEventListener('keydown', (e) => {
+        if (e.target.matches('[data-action="inline-title"]') && e.key === 'Enter') {
+          e.preventDefault();
+          e.target.blur();
+        }
+      });
+
+      document.getElementById('viewContainer').addEventListener('focusout', (e) => {
+        if (e.target.matches('[data-action="inline-title"]')) {
+          const id = e.target.dataset.id;
+          const task = tasks.find(t => t.id === id);
+          const newText = e.target.textContent.trim();
+          if (task && newText && newText !== task.title) {
+            task.title = newText;
+            addActivityLog(task, `mengubah judul pekerjaan`);
+            renderActiveView();
+          } else if (task) {
+            e.target.textContent = task.title;
+          }
+        }
+      });
+
+      // Floating Popover Selection Handler
+      popoverEl.addEventListener('click', (e) => {
+        const opt = e.target.closest('.popover-option');
+        if (!opt) return;
+        const task = tasks.find(t => t.id === opt.dataset.taskId);
+        if (!task) return;
+
+        if (opt.dataset.pickClient) {
+          task.client = opt.dataset.pickClient;
+          addActivityLog(task, `mengubah klien menjadi ${task.client}`);
+        } else if (opt.dataset.pickDivisi) {
+          task.divisi = opt.dataset.pickDivisi;
+          addActivityLog(task, `memindahkan divisi ke ${task.divisi}`);
+        } else if (opt.dataset.pickStatus) {
+          task.status = opt.dataset.pickStatus;
+          addActivityLog(task, `mengubah status menjadi ${task.status}`);
+        } else if (opt.dataset.pickPic) {
+          task.pic = opt.dataset.pickPic;
+          addActivityLog(task, `menugaskan PIC ke ${task.pic}`);
+        } else if (opt.dataset.pickPriority) {
+          task.priority = opt.dataset.pickPriority;
+          addActivityLog(task, `mengubah prioritas menjadi ${task.priority}`);
+        }
+
+        closePopover();
+        renderActiveView();
+      });
+
+      // Close popover on outside click
+      document.addEventListener('click', (e) => {
+        if (!popoverEl.contains(e.target) && !e.target.closest('[data-action^="popover-"]')) {
+          closePopover();
+        }
+      });
+
+      // Global Keyboard Shortcuts (Ctrl/Cmd + K & Escape)
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          document.getElementById('searchInput').focus();
+        } else if (e.key === 'Escape') {
+          closePopover();
+          if (appState.activeDrawerTaskId) {
+            closeSidePeekDrawer();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
